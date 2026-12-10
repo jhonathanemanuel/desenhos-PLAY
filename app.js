@@ -57,6 +57,14 @@ const DESENHOS = [
 const $ = (s) => document.querySelector(s);
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
+// nome do arquivo de imagem: "Avatar: A Lenda de Aang" -> imagens/avatar-a-lenda-de-aang.jpg
+function slug(t) {
+  return norm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+function imgDe(d) {
+  return d.img || `imagens/${slug(d.t)}.jpg`;
+}
+
 function corDe(texto) {
   let h = 0;
   for (const ch of texto) h = (h * 31 + ch.charCodeAt(0)) % 360;
@@ -101,7 +109,7 @@ function desenhar() {
     el.type = "button";
     el.className = "cartao";
     el.innerHTML = `
-      <div class="capa" style="background:${corDe(d.t)}">${ICONES[d.c[0]]}</div>
+      <div class="capa" style="background:${corDe(d.t)}">${ICONES[d.c[0]]}<img src="${imgDe(d)}" alt="" loading="lazy" onerror="this.remove()"></div>
       <div class="info">
         <h3></h3>
         <div class="tags">${d.c.map((c) => `<span class="tag">${c}</span>`).join("")}</div>
@@ -121,6 +129,7 @@ function abrirDetalhe(d) {
   box.innerHTML = `
     <div class="det-capa" style="background:${corDe(d.t)}">
       ${ICONES[d.c[0]]}
+      <img src="${imgDe(d)}" alt="" onerror="this.remove()">
       <button class="det-fechar" type="button" aria-label="Fechar">✕</button>
     </div>
     <div class="det-corpo">
